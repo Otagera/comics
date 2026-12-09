@@ -23,10 +23,17 @@ FROM node:24-alpine
 # cannot decode a JPEG -- imagemagick-jpeg is what makes it useful. There is
 # no imagemagick-png package; PNG support is built in.
 RUN apk add --no-cache rclone tini libarchive-tools imagemagick imagemagick-jpeg
+# The commit this image was built from: the release Chatterbox files
+# errors and source maps under.
+ARG CS_VERSION=dev
+ENV CS_VERSION=$CS_VERSION
 WORKDIR /app
 
 COPY --from=build /app/.output ./.output
 COPY --from=build /app/src/server ./src/server
+# Source maps for the browser code, uploaded to Chatterbox at boot and
+# never served (see chatterbox.vite.ts).
+COPY --from=build /app/.sourcemaps ./.sourcemaps
 
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -34,4 +41,6 @@ ENV NODE_ENV=production \
 
 EXPOSE 3000
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", ".output/server/index.mjs"]
+# --enable-source-maps: stack traces name the original .ts files, so
+# Chatterbox groups server errors the same way across deploys.
+CMD ["node", "--enable-source-maps", ".output/server/index.mjs"]

@@ -34,12 +34,20 @@ type Entry = {
   data?: Record<string, unknown>
   error?: { type?: string; message?: string; stack?: string }
   timeTaken?: number
+  release?: string
 }
 
 const URL_BASE = (process.env.CS_CHATTERBOX_URL || 'https://chatterbox.otagera.xyz').replace(/\/+$/, '')
 const APP = process.env.CS_CHATTERBOX_APP || ''
 const SECRET = process.env.CS_CHATTERBOX_SECRET || ''
 const ENABLED = APP !== '' && SECRET !== ''
+// The commit this image was built from. Sent with every entry, so Chatterbox
+// can tell which deploy an error first appeared in.
+const VERSION = process.env.CS_VERSION?.trim()
+const RELEASE = VERSION && VERSION !== 'dev' ? VERSION.slice(0, 7) : undefined
+
+/** For chatterbox.ts: where and as whom to send, and this build's release. */
+export const chatterbox = { url: URL_BASE, appName: APP, secret: SECRET, release: RELEASE, enabled: ENABLED }
 
 const MAX_BATCH = 50
 const FLUSH_MS = 5_000
@@ -74,9 +82,11 @@ export function log(level: Level, key: string, msg: string, fields: LogFields = 
     const stream = level === 'error' || level === 'warn' ? process.stderr : process.stdout
     stream.write(`${new Date(time).toISOString()} ${msg}\n`)
   }
+  if (level === 'error' && typeof fields.error === 'object' && fields.error !== null) logged.add(fields.error)
   if (!ENABLED) return
 
   const entry: Entry = { level, name: msg, key, time, appName: APP, context: baseContext }
+  if (RELEASE) entry.release = RELEASE
   if (fields.data) entry.data = fields.data
   if (fields.timeTaken !== undefined) entry.timeTaken = fields.timeTaken
   if (fields.error !== undefined) entry.error = serializeError(fields.error)
@@ -134,6 +144,12 @@ async function send(entries: Entry[]): Promise<void> {
     }
   }
 }
+
+// Errors already logged at error level, so the safety nets
+// (chatterboxPlugin.ts, start.ts) don't log the same throw twice.
+const logged = new WeakSet<object>()
+export const wasLogged = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && logged.has(error)
 
 function serializeError(err: unknown): Entry['error'] {
   if (err instanceof Error) return { type: err.name, message: err.message, stack: err.stack }

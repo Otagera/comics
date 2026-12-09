@@ -7,3 +7,4 @@ test
 *.md
 .env
 docker-compose.yml
+.sourcemaps

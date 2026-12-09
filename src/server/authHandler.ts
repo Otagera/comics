@@ -30,6 +30,7 @@ const OPEN_PATHS = new Set([
   '/favicon.svg',
   '/favicon-32.png',
   '/apple-touch-icon.png',
+  '/chatterbox.js',
 ])
 
 function challenge(): Response {

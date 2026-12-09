@@ -17,3 +17,4 @@ todos.json
 .nitro
 .env
 .data
+.sourcemaps

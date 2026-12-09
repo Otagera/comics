@@ -97,6 +97,9 @@ services:
       - CS_CHATTERBOX_URL=${CHATTERBOX_URL:-https://chatterbox.otagera.xyz}
       - CS_CHATTERBOX_APP=${CHATTERBOX_APP}
       - CS_CHATTERBOX_SECRET=${CHATTERBOX_SECRET}
+      # Browser error capture: the app's browser key (chbxpk_...) from
+      # Chatterbox > Issues > Browser setup. Unset leaves it off.
+      - CS_CHATTERBOX_BROWSER_KEY=${CHATTERBOX_BROWSER_KEY:-}
     volumes:
       - /mnt/HC_Volume_106816620:/vault
       - /root/.config/rclone/rclone.conf:/config/rclone.conf:ro

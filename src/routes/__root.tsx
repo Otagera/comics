@@ -40,6 +40,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* Browser error capture; an empty script when not configured. */}
+        <script src="/chatterbox.js" />
         <HeadContent />
       </head>
       <body>
