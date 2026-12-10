@@ -57,13 +57,11 @@ services:
 
   sidecar:
     # CI builds this and pushes it to GHCR, and the host only ever pulls --
-    # building on lumina-1 filled its root disk with layer cache. `build` is
-    # kept so `docker compose up --build` still works for local development;
-    # deploys use `docker compose up --no-build`.
-    image: ${SIDECAR_IMAGE:-comics-sidecar:local}
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # building on lumina-1 filled its root disk with layer cache. So no
+    # `build:` here: Coolify runs `docker compose build` whenever one exists.
+    # Local builds come from docker-compose.override.yml, which `docker
+    # compose` loads automatically and Coolify doesn't.
+    image: ${SIDECAR_IMAGE:-ghcr.io/otagera/comics-sidecar:latest}
     restart: unless-stopped
     depends_on:
       - komga

@@ -8,3 +8,4 @@ test
 .env
 docker-compose.yml
 .sourcemaps
+docker-compose.override.yml

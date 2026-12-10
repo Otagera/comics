@@ -1,0 +1,9 @@
+# Local development only: `docker compose up --build` loads this file on top
+# of docker-compose.yml automatically. Coolify deploys docker-compose.yml
+# alone, so production pulls the CI image (which carries the release).
+services:
+  sidecar:
+    image: comics-sidecar:local
+    build:
+      context: .
+      dockerfile: Dockerfile
